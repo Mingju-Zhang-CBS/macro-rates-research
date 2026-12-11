@@ -1,54 +1,49 @@
+<img src="assets/studio.svg" alt="Macro Rates Research: policy paths, curve risk and implementation economics" width="100%">
+
 # Macro Rates Research
 
-**What curve risk remains after a rates position is hedged?**
+**What is priced into the policy path—and what risks remain when a trade is hedged?**
 
-The Treasury study compares a DV01-matched 2s10s position with a three-leg 2s5s10s position that neutralizes two factors estimated from prior curve changes. Both model books had substantial losing days.
+This research connects policy calendars, monthly-rate contracts and Treasury curve risk. It grew from questions raised in Global Macro Investing, then reconstructs the methods in an independent public implementation. The objective is to make a rates view precise enough to test, price and challenge.
 
-**Evidence.** The curve study uses public Federal Reserve GSW curves and modeled P&L. The policy-futures study uses synthetic paths and declared contract and funding assumptions.
-
-[Curve results](reports/curve/REPORT.md) · [Policy demonstration](reports/demo/REPORT.md) · [Methods](docs/METHODS.md) · [Reproduce](#run-the-research) · [Research directory](https://github.com/Mingju-Zhang-CBS/Quant)
+[Methods](docs/METHODS.md) · [Curve results](reports/curve/REPORT.md) · [Policy demonstration](reports/demo/REPORT.md) · [Verification](docs/VERIFICATION.md) · [Data rights](docs/DATA.md) · [Portfolio](https://github.com/Mingju-Zhang-CBS/Quant)
 
 ## A result worth examining
 
-There are **4,000 daily model observations per portfolio, 2010–2025**. Each observation resets gross model market value to USD 1 million.
+The real-data curve study contains **4,000 daily model observations per portfolio, 2010–2025**. With USD 1m gross model market value reset each observation, the DV01-matched 2s10s position had a worst daily model P&L of **−$3,074**. The three-leg position neutralizing two prior PCA exposures still had a worst day of **−$2,095**. These are hypothetical zero-coupon risk calculations on current-vintage Federal Reserve curves, **not executable bond returns or account NAVs**.
 
-| Modeled position | Hedge construction | Worst day per USD 1m gross |
-| --- | --- | ---: |
-| 2s10s | Parallel dollar duration matched at inception | −$3,074 |
-| 2s5s10s | First two prior-window PCA exposures neutralized | −$2,095 |
-
-The two books have different legs and their worst days can occur on different dates. Curve reshaping, convexity and changes in estimated factor loadings still affect revaluation. The figures describe hypothetical zero-coupon positions on a current-vintage curve snapshot. [Risk attribution](reports/curve/REPORT.md)
+The portfolios have different legs, and their worst modeled losses can occur on different dates.
 
 ![Modeled Treasury hedge risk on public GSW data](reports/curve/curve_risk.png)
 
+The useful finding is that hedge labels do not remove losses. Parallel-duration neutrality leaves nonparallel moves and convexity; PCA neutrality depends on the estimation window and chosen universe. [Read the attribution and limitations](reports/curve/REPORT.md).
+
 ## Two connected studies
 
-| Study | What it implements | Evidence |
-| --- | --- | --- |
-| Treasury curve risk | Svensson zero curves, aging and full repricing, DV01 matching, lagged PCA and Taylor attribution | Public curve observations and modeled daily P&L |
-| Policy path and calendar trades | Monthly effective Fed Funds averaging, meeting-date changes, grid rounding and a funded two-leg account | Synthetic policy, futures and collateral scenarios |
+| Study | Research implementation | Skills demonstrated |
+|---|---|---|
+| Policy path and calendar trades | Calendar-day monthly EFFR averaging; effective-date changes; declared scenarios; grid rounding; two-leg cash and reserve accounting | Contract conventions, policy exposure, cost breakeven and funding risk |
+| Treasury curve risk | Svensson zero curves; aging and full repricing; DV01 matching; covariance PCA fitted only on prior changes; Taylor and factor attribution | Fixed-income mathematics, numerical checks, risk decomposition and temporal discipline |
 
-The [data and verification notes](docs/DATA.md) describe the separate licensed contract workflow and its publication, unit and vendor-data gates. [Verification record](docs/VERIFICATION.md)
+**Evidence status.** Curve results use real public data. The offline policy demonstration is synthetic. A separate licensed historical-contract workflow is available, but vendor unit evidence, original publication timing and redistribution rights remain open; its actual records and derived findings stay private. These evidence levels are intentionally distinct.
 
 ## Run the research
 
-Use **Python 3.12** in a fresh environment. The policy demonstration runs on CPU with declared synthetic inputs.
+Python 3.12; CPU only; no broker connection or API key is needed for the demonstration.
 
 ```bash
-python -m pip install -r requirements.lock.txt
-python -m pip install --no-deps ".[test]"
-python -m pip check
+python -m pip install '.[test]'
 python -m pytest
 python -m macro_rates --demo --output output/demo
 ```
 
-The curve study accepts the [Federal Reserve GSW CSV](https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv).
+For the public-data curve report, download the [official GSW CSV](https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv), then:
 
 ```bash
 python -m macro_rates --gsw /path/to/feds200628.csv --output output/curve
 ```
 
-The curve report records the input fingerprint. A later download can reflect revisions to the published curve history. [Tests and demo runs](https://github.com/Mingju-Zhang-CBS/macro-rates-research/actions/workflows/tests.yml)
+The saved report records the exact source fingerprint. A later download may differ because the source revises history. No trading claim follows from simply shifting revised data by a day.
 
 ## What the model does—and where it ends
 
